@@ -1,0 +1,12 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Serve index.html for all non-file, non-function routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

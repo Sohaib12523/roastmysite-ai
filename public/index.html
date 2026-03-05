@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoastMySite AI — Brutally Honest Website Feedback</title>
+
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
+        },
+      },
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="min-h-screen text-white font-sans overflow-x-hidden">
+  <!-- Animated gradient background -->
+  <div class="gradient-bg" aria-hidden="true"></div>
+
+  <main class="relative z-10 min-h-screen flex flex-col items-center px-4 py-12 md:py-20">
+
+    <!-- ── Hero ────────────────────────────────────────────────────────── -->
+    <header class="text-center mb-10 animate-fade-in">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full
+               bg-orange-500/10 border border-orange-500/20
+               text-orange-400 text-sm font-medium mb-6">
+        <span>🔥</span> AI-Powered Website Roasting
+      </div>
+
+      <h1 class="text-5xl md:text-7xl font-black mb-4
+               bg-gradient-to-r from-orange-400 via-red-500 to-pink-500
+               bg-clip-text text-transparent leading-tight">
+        RoastMySite AI
+      </h1>
+
+      <p class="text-lg md:text-xl text-gray-400 max-w-lg mx-auto">
+        Get brutally honest feedback on any website. No feelings spared.
+      </p>
+    </header>
+
+    <!-- ── URL Input Card ──────────────────────────────────────────────── -->
+    <div class="glass-card w-full max-w-5xl p-6 md:p-8 mb-12 animate-fade-in-up">
+      <form id="roast-form" class="flex flex-col sm:flex-row gap-4">
+        <input type="url" id="url-input" placeholder="https://example.com" required class="flex-1 px-5 py-4 rounded-xl bg-white/5 border border-white/10
+                 text-white placeholder-gray-500
+                 focus:outline-none focus:border-orange-500/50 focus:ring-2 focus:ring-orange-500/20
+                 transition-all text-lg" />
+        <button type="submit" id="roast-btn" class="roast-button px-8 py-4 rounded-xl
+                 bg-gradient-to-r from-orange-500 to-red-600 text-white
+                 font-semibold text-lg
+                 hover:from-orange-600 hover:to-red-700
+                 transition-all hover:scale-105 active:scale-95
+                 whitespace-nowrap shadow-lg shadow-orange-500/25">
+          🔥 Roast My Website
+        </button>
+      </form>
+    </div>
+
+    <!-- ── Loading State ───────────────────────────────────────────────── -->
+    <div id="loading" class="hidden flex-col items-center gap-6 my-16">
+      <div class="flame-loader">
+        <div class="flame"></div>
+        <div class="flame"></div>
+        <div class="flame"></div>
+      </div>
+      <p class="text-xl text-gray-300 animate-pulse">Analyzing your website…</p>
+      <p class="text-sm text-gray-500">This may take a few seconds</p>
+    </div>
+
+    <!-- ── Error State ─────────────────────────────────────────────────── -->
+    <div id="error" class="hidden glass-card w-full max-w-2xl p-6 border-red-500/30 mb-8">
+      <p class="text-red-400 text-center" id="error-message"></p>
+    </div>
+
+    <!-- ── Results ─────────────────────────────────────────────────────── -->
+    <div id="results" class="hidden w-full max-w-5xl space-y-8 animate-fade-in-up">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Roast Meter -->
+        <div class="glass-card p-6 text-center">
+          <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+            Roast Meter
+          </h2>
+          <div id="roast-meter" class="text-5xl mb-2 transition-all">🔥🔥🔥</div>
+          <p id="roast-level-text" class="text-lg font-semibold text-orange-400">
+            Roast Level: Toasty
+          </p>
+        </div>
+
+        <!-- Website Score -->
+        <div class="glass-card p-6 text-center flex flex-col justify-center items-center">
+          <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+            Website Score
+          </h2>
+          <div class="relative inline-flex items-center justify-center">
+            <svg class="w-24 h-24 transform -rotate-90">
+              <circle class="text-white/10" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="48"
+                cy="48" />
+              <circle id="score-circle" class="text-emerald-500 transition-all duration-1000 ease-out" stroke-width="8"
+                stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" stroke="currentColor"
+                fill="transparent" r="40" cx="48" cy="48" />
+            </svg>
+            <span id="score-text" class="absolute text-3xl font-bold">0</span>
+          </div>
+          <p class="text-sm text-gray-400 mt-2">Overall Quality Score</p>
+        </div>
+      </div>
+
+      <!-- Result Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Brutal Roast (full width) -->
+        <div class="glass-card p-6 lg:col-span-2">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="text-2xl">😈</span>
+            <h2 class="text-xl font-bold">The Brutal Roast</h2>
+          </div>
+          <div id="roast-text" class="text-gray-300 leading-relaxed space-y-3"></div>
+        </div>
+
+        <!-- Problems Found (50% width) -->
+        <div class="glass-card p-6 lg:col-span-1">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="text-2xl">⚠️</span>
+            <h2 class="text-xl font-bold">Problems Found</h2>
+          </div>
+          <ul id="problems-list" class="space-y-3 text-gray-300"></ul>
+        </div>
+
+        <!-- Fix Suggestions (50% width) -->
+        <div class="glass-card p-6 lg:col-span-1">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="text-2xl">💡</span>
+            <h2 class="text-xl font-bold">Fix Suggestions</h2>
+          </div>
+          <ul id="suggestions-list" class="space-y-3 text-gray-300"></ul>
+        </div>
+      </div>
+
+      <!-- Fix My Website Button -->
+      <div class="text-center pt-2">
+        <button id="fix-btn" class="px-8 py-4 rounded-xl
+                 bg-gradient-to-r from-emerald-500 to-cyan-500 text-white
+                 font-semibold text-lg
+                 hover:from-emerald-600 hover:to-cyan-600
+                 transition-all hover:scale-105 active:scale-95
+                 shadow-lg shadow-emerald-500/25">
+          ✨ Fix My Website
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Fix Loading ─────────────────────────────────────────────────── -->
+    <div id="fix-loading" class="hidden flex-col items-center gap-4 my-8">
+      <div class="spinner"></div>
+      <p class="text-lg text-gray-300 animate-pulse">Generating improvements…</p>
+    </div>
+
+    <!-- ── Fix Results ─────────────────────────────────────────────────── -->
+    <div id="fix-results" class="hidden w-full max-w-5xl mt-8 space-y-6 animate-fade-in-up">
+      <h2 class="text-2xl font-bold text-center mb-6">✨ Your Website Makeover</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Better Structure (100% width on top) -->
+        <div class="glass-card p-6 md:col-span-2">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="text-2xl">🏗️</span>
+            <h3 class="text-lg font-bold">Better Structure</h3>
+          </div>
+          <div id="structure-text" class="text-gray-300 leading-relaxed"></div>
+        </div>
+
+        <!-- Better Headlines (50% width) -->
+        <div class="glass-card p-6 md:col-span-1">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="text-2xl">📝</span>
+            <h3 class="text-lg font-bold">Better Headlines</h3>
+          </div>
+          <ul id="headlines-list" class="space-y-3 text-gray-300"></ul>
+        </div>
+
+        <!-- Better CTAs (50% width) -->
+        <div class="glass-card p-6 md:col-span-1">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="text-2xl">🎯</span>
+            <h3 class="text-lg font-bold">Better CTAs</h3>
+          </div>
+          <ul id="ctas-list" class="space-y-3 text-gray-300"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Footer ──────────────────────────────────────────────────────── -->
+    <footer class="mt-auto pt-16 text-center text-gray-600 text-sm">
+      <p>Built with 🔥 for hackathon vibes &bull; Powered by OpenAI</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
