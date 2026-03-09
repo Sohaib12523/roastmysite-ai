@@ -102,10 +102,10 @@
           </p>
         </div>
 
-        <!-- Website Score -->
+        <!-- Overall Quality Score -->
         <div class="glass-card p-6 text-center flex flex-col justify-center items-center">
           <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-            Website Score
+            Overall Score
           </h2>
           <div class="relative inline-flex items-center justify-center">
             <svg class="w-24 h-24 transform -rotate-90">
@@ -117,18 +117,95 @@
             </svg>
             <span id="score-text" class="absolute text-3xl font-bold">0</span>
           </div>
-          <p class="text-sm text-gray-400 mt-2">Overall Quality Score</p>
+        </div>
+      </div>
+
+      <!-- Website Conversion Score -->
+      <div class="glass-card p-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+          <div>
+            <h2 class="text-2xl font-bold text-white">Website Conversion Score</h2>
+            <p class="text-gray-400 text-sm mt-1">Detailed evaluation of your landing page performance</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <button id="download-report-btn"
+              class="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-gray-300">
+              <span>📥</span> Download Report
+            </button>
+            <div class="px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-400 font-bold">
+              <span id="final-conversion-score">0</span>/100
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
+          <!-- Design Quality -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-300">Design Quality</span>
+              <span class="font-semibold text-orange-400" id="score-design-val">0/10</span>
+            </div>
+            <div class="progress-bar-container">
+              <div id="bar-design" class="progress-bar-fill"></div>
+            </div>
+          </div>
+          <!-- Copywriting -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-300">Copywriting</span>
+              <span class="font-semibold text-orange-400" id="score-copy-val">0/10</span>
+            </div>
+            <div class="progress-bar-container">
+              <div id="bar-copy" class="progress-bar-fill"></div>
+            </div>
+          </div>
+          <!-- User Experience -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-300">User Experience</span>
+              <span class="font-semibold text-orange-400" id="score-ux-val">0/10</span>
+            </div>
+            <div class="progress-bar-container">
+              <div id="bar-ux" class="progress-bar-fill"></div>
+            </div>
+          </div>
+          <!-- Call To Action -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-300">Call To Action</span>
+              <span class="font-semibold text-orange-400" id="score-cta-val">0/10</span>
+            </div>
+            <div class="progress-bar-container">
+              <div id="bar-cta" class="progress-bar-fill"></div>
+            </div>
+          </div>
+          <!-- Conversion Potential -->
+          <div class="space-y-2 md:col-span-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-300">Conversion Potential</span>
+              <span class="font-semibold text-orange-400" id="score-potential-val">0/10</span>
+            </div>
+            <div class="progress-bar-container">
+              <div id="bar-potential" class="progress-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 p-4 bg-red-500/5 border border-red-500/10 rounded-xl">
+          <h3 class="text-red-400 text-sm font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
+            <span>📉</span> Observations & Analysis
+          </h3>
+          <p id="weakest-explanation" class="text-gray-300 text-sm leading-relaxed italic"></p>
         </div>
       </div>
 
       <!-- Result Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
         <!-- Brutal Roast (full width) -->
         <div class="glass-card p-6 lg:col-span-2">
           <div class="flex items-center gap-3 mb-4">
             <span class="text-2xl">😈</span>
-            <h2 class="text-xl font-bold">The Brutal Roast</h2>
+            <h2 class="text-xl font-bold text-white">The Brutal Roast</h2>
           </div>
           <div id="roast-text" class="text-gray-300 leading-relaxed space-y-3"></div>
         </div>
@@ -137,7 +214,7 @@
         <div class="glass-card p-6 lg:col-span-1">
           <div class="flex items-center gap-3 mb-4">
             <span class="text-2xl">⚠️</span>
-            <h2 class="text-xl font-bold">Problems Found</h2>
+            <h2 class="text-xl font-bold text-white">Problems Found</h2>
           </div>
           <ul id="problems-list" class="space-y-3 text-gray-300"></ul>
         </div>
@@ -146,7 +223,7 @@
         <div class="glass-card p-6 lg:col-span-1">
           <div class="flex items-center gap-3 mb-4">
             <span class="text-2xl">💡</span>
-            <h2 class="text-xl font-bold">Fix Suggestions</h2>
+            <h2 class="text-xl font-bold text-white">Quick Fix Suggestions</h2>
           </div>
           <ul id="suggestions-list" class="space-y-3 text-gray-300"></ul>
         </div>
@@ -154,13 +231,13 @@
 
       <!-- Fix My Website Button -->
       <div class="text-center pt-2">
-        <button id="fix-btn" class="px-8 py-4 rounded-xl
-                 bg-gradient-to-r from-emerald-500 to-cyan-500 text-white
-                 font-semibold text-lg
-                 hover:from-emerald-600 hover:to-cyan-600
-                 transition-all hover:scale-105 active:scale-95
-                 shadow-lg shadow-emerald-500/25">
-          ✨ Fix My Website
+        <button id="fix-btn" class="px-10 py-5 rounded-xl
+                  bg-gradient-to-r from-emerald-500 to-cyan-500 text-white
+                  font-bold text-xl
+                  hover:from-emerald-600 hover:to-cyan-600
+                  transition-all hover:scale-105 active:scale-95
+                  shadow-xl shadow-emerald-500/30">
+          ✨ Fix My Homepage & Get 90%+ Score
         </button>
       </div>
     </div>
@@ -168,40 +245,81 @@
     <!-- ── Fix Loading ─────────────────────────────────────────────────── -->
     <div id="fix-loading" class="hidden flex-col items-center gap-4 my-8">
       <div class="spinner"></div>
-      <p class="text-lg text-gray-300 animate-pulse">Generating improvements…</p>
+      <p class="text-lg text-gray-300 animate-pulse">AI is rewriting your homepage…</p>
     </div>
 
     <!-- ── Fix Results ─────────────────────────────────────────────────── -->
-    <div id="fix-results" class="hidden w-full max-w-5xl mt-8 space-y-6 animate-fade-in-up">
-      <h2 class="text-2xl font-bold text-center mb-6">✨ Your Website Makeover</h2>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-        <!-- Better Structure (100% width on top) -->
-        <div class="glass-card p-6 md:col-span-2">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="text-2xl">🏗️</span>
-            <h3 class="text-lg font-bold">Better Structure</h3>
+    <div id="fix-results" class="hidden w-full max-w-5xl mt-8 animate-fade-in-up">
+      <div class="glass-card border-emerald-500/20 overflow-hidden">
+        <div
+          class="bg-gradient-to-r from-emerald-500/10 to-transparent p-6 border-b border-white/5 flex justify-between items-center">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">✨</span>
+            <h2 class="text-2xl font-bold italic text-emerald-400">AI Optimized Strategy</h2>
           </div>
-          <div id="structure-text" class="text-gray-300 leading-relaxed"></div>
         </div>
 
-        <!-- Better Headlines (50% width) -->
-        <div class="glass-card p-6 md:col-span-1">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="text-2xl">📝</span>
-            <h3 class="text-lg font-bold">Better Headlines</h3>
+        <div class="p-8 space-y-8">
+          <!-- Hero Reveal -->
+          <div class="text-center max-w-3xl mx-auto space-y-4">
+            <div class="text-xs font-bold text-emerald-400 uppercase tracking-[0.2em]">Optimized Hero</div>
+            <h3 id="hero-headline" class="text-3xl md:text-4xl font-black text-white leading-tight"></h3>
+            <p id="subheadline" class="text-lg text-gray-400"></p>
+            <div class="pt-4">
+              <button id="primary-cta-preview"
+                class="px-8 py-3 bg-emerald-500 text-white font-bold rounded-lg pointer-events-none"></button>
+            </div>
           </div>
-          <ul id="headlines-list" class="space-y-3 text-gray-300"></ul>
-        </div>
 
-        <!-- Better CTAs (50% width) -->
-        <div class="glass-card p-6 md:col-span-1">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="text-2xl">🎯</span>
-            <h3 class="text-lg font-bold">Better CTAs</h3>
+          <!-- CTA Mastery Guide -->
+          <div id="cta-mastery-card"
+            class="bg-gradient-to-br from-emerald-500/10 to-transparent p-8 rounded-3xl border border-emerald-500/20 relative overflow-hidden group">
+            <div class="absolute top-0 right-0 p-4 text-4xl opacity-10 group-hover:opacity-20 transition-opacity">🎯
+            </div>
+            <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+              <span
+                class="w-8 h-8 bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 text-sm">✓</span>
+              CTA Mastery Guide
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="space-y-2">
+                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">CTA Type</span>
+                <p id="cta-type" class="text-gray-300 text-sm leading-relaxed"></p>
+              </div>
+              <div class="space-y-2">
+                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Placement Strategy</span>
+                <p id="cta-placement" class="text-gray-300 text-sm leading-relaxed"></p>
+              </div>
+              <div class="space-y-2">
+                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Wording Tips</span>
+                <p id="cta-wording" class="text-gray-300 text-sm leading-relaxed"></p>
+              </div>
+            </div>
           </div>
-          <ul id="ctas-list" class="space-y-3 text-gray-300"></ul>
+
+          <!-- Section-wise Fixes -->
+          <div class="space-y-8">
+            <div class="flex items-center gap-3">
+              <span
+                class="w-8 h-8 bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 text-sm">🛠️</span>
+              <h3 class="text-xl font-bold text-white">Full Website Section Guide (100% Roadmap)</h3>
+            </div>
+            <div id="fix-sections-container" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+          </div>
+
+          <!-- Secondary Details -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-8 border-t border-white/5">
+            <div class="space-y-6">
+              <div>
+                <h4 class="text-sm font-bold text-gray-500 uppercase mb-4 tracking-wider">Value Proposition</h4>
+                <p id="value-prop" class="text-xl font-medium text-gray-200 border-l-2 border-emerald-500 pl-4"></p>
+              </div>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-gray-500 uppercase mb-4 tracking-wider">Key Benefits</h4>
+              <ul id="benefits-list" class="space-y-3"></ul>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -35,6 +35,7 @@ body {
       radial-gradient(ellipse at 80% 20%, rgba(255, 0, 80, 0.08) 0%, transparent 50%),
       radial-gradient(ellipse at 50% 80%, rgba(120, 0, 255, 0.06) 0%, transparent 50%);
   }
+
   100% {
     background:
       radial-gradient(ellipse at 40% 30%, rgba(255, 107, 0, 0.12) 0%, transparent 50%),
@@ -62,13 +63,25 @@ body {
 /* ── Entrance animations ──────────────────────────────────────────────────── */
 
 @keyframes fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-fade-in {
@@ -80,9 +93,17 @@ body {
 }
 
 /* Stagger cards that appear together */
-.grid > .glass-card:nth-child(1) { animation: fade-in-up 0.6s ease both 0.1s; }
-.grid > .glass-card:nth-child(2) { animation: fade-in-up 0.6s ease both 0.2s; }
-.grid > .glass-card:nth-child(3) { animation: fade-in-up 0.6s ease both 0.3s; }
+.grid>.glass-card:nth-child(1) {
+  animation: fade-in-up 0.6s ease both 0.1s;
+}
+
+.grid>.glass-card:nth-child(2) {
+  animation: fade-in-up 0.6s ease both 0.2s;
+}
+
+.grid>.glass-card:nth-child(3) {
+  animation: fade-in-up 0.6s ease both 0.3s;
+}
 
 /* ── Flame loader (loading state) ─────────────────────────────────────────── */
 
@@ -111,8 +132,15 @@ body {
 }
 
 @keyframes flicker {
-  0%   { transform: scaleY(1) scaleX(1);    opacity: 1;   }
-  100% { transform: scaleY(1.2) scaleX(0.8); opacity: 0.75; }
+  0% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scaleY(1.2) scaleX(0.8);
+    opacity: 0.75;
+  }
 }
 
 /* ── Spinner (fix loading) ────────────────────────────────────────────────── */
@@ -127,7 +155,9 @@ body {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ── Roast button glow pulse ──────────────────────────────────────────────── */
@@ -177,4 +207,47 @@ button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none !important;
+}
+
+/* ── Progress Bars ────────────────────────────────────────────────────────── */
+
+.progress-bar-container {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f97316, #ef4444);
+  width: 0%;
+  transition: width 1.5s cubic-bezier(0.1, 0, 0.3, 1);
+}
+
+/* ── Copy Button ─────────────────────────────────────────────────────────── */
+
+.copy-btn {
+  transition: all 0.2s ease;
+}
+
+.copy-btn:active {
+  transform: scale(0.95);
+}
+
+.copy-success {
+  color: #10b981 !important;
+}
+
+/* ── Section Fix Cards ── */
+.section-fix-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.section-fix-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(16, 185, 129, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }

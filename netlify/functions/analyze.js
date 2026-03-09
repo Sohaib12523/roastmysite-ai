@@ -81,36 +81,11 @@ exports.handler = async (event) => {
     // ── Step 3: Try AI Models (Fallback Logic) ───────────────────────────
     let jsonResult = null;
     let geminiError = null;
-    let openaiError = null;
     let groqError = null;
+    let openaiError = null;
 
-    // First try: Groq (Primary choice due to high free limits)
-    if (process.env.GROQ_API_KEY) {
-      try {
-        console.log("Attempting to use Groq...");
-        const groq = new OpenAI({
-          apiKey: process.env.GROQ_API_KEY,
-          baseURL: "https://api.groq.com/openai/v1"
-        });
-        const completion = await groq.chat.completions.create({
-          model: "llama-3.3-70b-versatile",
-          messages: [
-            { role: "system", content: systemPrompt(mode) },
-            { role: "user", content: userPrompt(mode, siteInfo) },
-          ],
-          response_format: { type: "json_object" },
-        });
-
-        jsonResult = safeJsonParse(completion.choices[0].message.content);
-        console.log("Groq API succeeded.");
-      } catch (err) {
-        console.warn("Groq failed, falling back to Gemini. Error:", err.message);
-        groqError = err;
-      }
-    }
-
-    // Second try: Gemini
-    if (!jsonResult && process.env.GEMINI_API_KEY) {
+    // First try: Gemini (Primary for Quality)
+    if (process.env.GEMINI_API_KEY) {
       try {
         console.log("Attempting to use Gemini...");
         const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -136,12 +111,37 @@ exports.handler = async (event) => {
         jsonResult = safeJsonParse(text);
         console.log("Gemini API succeeded.");
       } catch (err) {
-        console.warn("Gemini failed, falling back to OpenAI. Error:", err.message);
+        console.warn("Gemini failed, falling back to Groq. Error:", err.message);
         geminiError = err;
       }
     }
 
-    // Third try: OpenAI
+    // Second try: Groq (Backup with high limits)
+    if (!jsonResult && process.env.GROQ_API_KEY) {
+      try {
+        console.log("Attempting to use Groq...");
+        const groq = new OpenAI({
+          apiKey: process.env.GROQ_API_KEY,
+          baseURL: "https://api.groq.com/openai/v1"
+        });
+        const completion = await groq.chat.completions.create({
+          model: "llama-3.3-70b-versatile",
+          messages: [
+            { role: "system", content: systemPrompt(mode) },
+            { role: "user", content: userPrompt(mode, siteInfo) },
+          ],
+          response_format: { type: "json_object" },
+        });
+
+        jsonResult = safeJsonParse(completion.choices[0].message.content);
+        console.log("Groq API succeeded.");
+      } catch (err) {
+        console.warn("Groq failed, falling back to OpenAI. Error:", err.message);
+        groqError = err;
+      }
+    }
+
+    // Third try: OpenAI (Final fallback)
     if (!jsonResult && process.env.OPENAI_API_KEY) {
       try {
         console.log("Attempting to use OpenAI...");
@@ -165,8 +165,9 @@ exports.handler = async (event) => {
     }
 
     if (!jsonResult) {
+      // User-friendly error message
       return respond(500, {
-        error: `Analysis failed. All AI providers failed. Groq error: ${groqError ? groqError.message : 'N/A'}. Gemini error: ${geminiError ? geminiError.message : 'N/A'}. OpenAI error: ${openaiError ? openaiError.message : 'N/A'}`
+        error: "Analysis failed. Please try again."
       });
     }
 
@@ -187,7 +188,7 @@ exports.handler = async (event) => {
     if (err.code === "ENOTFOUND") {
       return respond(400, { error: "Website not found. Please check the URL." });
     }
-    return respond(500, { error: `Failed to fetch website. It might be blocking bots. Details: ${err.message}` });
+    return respond(500, { error: "Analysis failed. Please try again." });
   }
 };
 
@@ -197,10 +198,11 @@ function systemPrompt(mode) {
     return [
       "You are an expert UX designer, copywriter, and conversion-rate optimizer.",
       "Analyze ONLY the provided landing page data.",
-      "Provide specific, highly actionable, and easy-to-understand improvements for website owners.",
+      "Provide specific, highly actionable improvements for website owners.",
       "Focus ONLY on the page structure, CTAs, headings, and value propositions.",
+      "Create a perfect, optimized rewrite of the homepage hero section.",
       "Always respond with valid JSON.",
-      "CRITICAL: If you use double quotes inside a string, you MUST escape them with a backslash (e.g., \"He said \\\"Hi\\\"\").",
+      "CRITICAL: If you use double quotes inside a string, you MUST escape them with a backslash.",
     ].join(" ");
   }
 
@@ -209,7 +211,7 @@ function systemPrompt(mode) {
     "Think Gordon Ramsay reviewing a restaurant — but for landing pages.",
     "Analyze ONLY the single landing page data provided.",
     "Always respond with valid JSON.",
-    "CRITICAL: If you use double quotes inside a string, you MUST escape them with a backslash (e.g., \"He said \\\"Hi\\\"\").",
+    "CRITICAL: If you use double quotes inside a string, you MUST escape them with a backslash.",
   ].join(" ");
 }
 
@@ -242,42 +244,61 @@ function safeJsonParse(text) {
 
 function userPrompt(mode, siteInfo) {
   if (mode === "fix") {
-    return `Analyze ONLY this specific single landing page and generate easy-to-understand improvements.
-
-${siteInfo}
-
-IMPORTANT: Respond with ONLY a valid JSON object, no markdown. Use exactly these fields:
-{
-  "headlines": ["headline1", "headline2", "headline3"],
-  "ctas": ["cta1", "cta2", "cta3"],
-  "structure": ["Section 1: [Name] - [What to fix/do]", "Section 2: [Name] - [What to fix/do]", "Section 3: [Name] - [What to fix/do]", "..."]
-}
-
-Requirements:
-- Headlines must be clear, compelling, and focus on the user's main problem.
-- CTAs must tell the user exactly what to do next.
-- Structure must be an ARRAY of strings, each representing a section or a specific improvement step. Make it extremely easy for a beginner to understand what goes where.`;
+    return `Analyze ONLY this specific single landing page and generate an optimized "99% Conversion Roadmap".
+ 
+ ${siteInfo}
+ 
+ IMPORTANT: Respond with ONLY a valid JSON object, no markdown. Use exactly these fields:
+ {
+   "heroHeadline": "benefit-driven headline",
+   "subheadline": "clarifying subheadline",
+   "primaryCTA": "compelling CTA button text",
+   "valueProp": "powerful value proposition",
+   "benefits": ["Benefit 1", "Benefit 2", "Benefit 3"],
+   "ctaGuide": {
+     "ctaType": "Direct vs Transitional explanation",
+     "placementStrategy": "Specific advice on where to place CTAs for this page",
+     "wordingTips": "How to word CTAs to maximize clicks for this specific audience"
+   },
+   "fixSections": [
+     {
+       "sectionName": "e.g. Hero, Features, Testimonials, FAQ, etc.",
+       "whereToImprove": "what specifically is wrong or weak in this section",
+       "howToImprove": "exact steps to reach 99% conversion quality",
+       "contentIdeas": "specific ideas for new content/images/sections",
+       "recommendedWords": "power words or phrases to include here"
+     }
+   ]
+ }
+ 
+ CRITICAL: Provide a fix card for EVERY significant section found on the page. Guide the user through the entire customer journey.`;
   }
 
-  return `Roast ONLY this specific single landing page. Be savage, be funny, but make the actionable advice extremely easy for a beginner to understand and fix. Focus on page structure and CTAs.
-
-${siteInfo}
-
-IMPORTANT: Respond with ONLY a valid JSON object, no markdown. Use exactly these fields:
-{
-  "roastLevel": <number 1-5, where 1 = mild and 5 = absolutely scorched>,
-  "websiteScore": <number 0-100, where 100 is a perfect website and 0 is complete garbage>,
-  "brutalRoast": ["point 1", "point 2", "point 3", "point 4", "point 5", "point 6"],
-  "problems": ["problem1", "problem2", "problem3", "problem4", "problem5"],
-  "suggestions": ["fix1", "fix2", "fix3", "fix4", "fix5"]
-}
-
-Requirements:
-- The roast must be genuinely funny and extremely blunt.
-- websiteScore must be an honest 0-100 score based on UX, design, and copy.
-- brutalRoast must be an ARRAY of 6-8 very short, punchy, and devastating bullet points (max 15 words per point). No long paragraphs.
-- Problems should focus ONLY on this page's structure, missing clear CTAs, or confusing text.
-- Suggestions must be specific, simple, and easy to execute.`;
+  return `Roast ONLY this specific single landing page. Be savage, be funny, but make the actionable advice extremely easy for a beginner to understand and fix. If the website is actually good, acknowledge it with a 'backhanded compliment' or 'respectful roast' but still give high scores.
+ 
+ ${siteInfo}
+ 
+ IMPORTANT: Respond with ONLY a valid JSON object, no markdown. Use exactly these fields:
+ {
+   "roastLevel": <number 1-5>,
+   "websiteScore": <number 0-100>,
+   "brutalRoast": ["point 1", "point 2", "point 3", "point 4", "point 5", "point 6"],
+   "conversionScores": {
+     "design": <1-10>,
+     "copywriting": <1-10>,
+     "ux": <1-10>,
+     "cta": <1-10>,
+     "potential": <1-10>
+   },
+   "weakestAreaExplanation": "short explanation of weakest areas or appreciation if site is good",
+   "problems": ["problem1", "problem2", "problem3"],
+   "suggestions": ["fix1", "fix2", "fix3"]
+ }
+ 
+ Requirements:
+ - If the site is good (score 80+), keep the roast tone but admit it's a solid start.
+ - conversionScores must evaluate Design, Copy, UX, CTA, and Potential from 1 to 10.
+ - Suggestions must be specific, simple, and easy to execute.`;
 }
 
 // ── Response helper ─────────────────────────────────────────────────────────
